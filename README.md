@@ -24,6 +24,10 @@ In Neovim, from the repository you want to review:
 :SemanticReview HEAD~1 HEAD
 ```
 
+For a branch/PR-style review, choose the target ref explicitly (fetch it first
+if needed): `:SemanticReviewPR origin/main` compares its merge base with `HEAD`
+to `HEAD`. Use your repository's target branch; no branch name is assumed.
+
 Select an entry, then `Enter` for its diff, `Tab` to toggle source, `o` to open
 source, `gr` for references through your existing LSP, or `d` for the full diff.
 Press `q` to close. Source navigation requires a clean file and the reviewed

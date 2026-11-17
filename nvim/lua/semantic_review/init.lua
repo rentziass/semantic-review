@@ -464,6 +464,35 @@ end
 
 function M.setup(config)
   options.command = (config or {}).command or options.command
+  vim.api.nvim_create_user_command("SemanticReviewPR", function(command)
+    if #command.fargs ~= 1 then
+      notify("usage: :SemanticReviewPR BASE_REF")
+      return
+    end
+    local cwd = vim.fn.getcwd()
+    local base = git(cwd, "rev-parse", "--verify", "--end-of-options", command.fargs[1] .. "^{commit}")
+    if base.code ~= 0 then
+      notify("cannot resolve base ref: " .. vim.trim(base.stderr))
+      return
+    end
+    local head = git(cwd, "rev-parse", "--verify", "HEAD^{commit}")
+    if head.code ~= 0 then
+      notify("cannot resolve HEAD: " .. vim.trim(head.stderr))
+      return
+    end
+    local merge = git(cwd, "merge-base", "--all", vim.trim(base.stdout), vim.trim(head.stdout))
+    if merge.code ~= 0 or vim.trim(merge.stdout) == "" then
+      local detail = vim.trim(merge.stderr)
+      notify("cannot find merge base" .. (detail ~= "" and ": " .. detail or "; histories may be unrelated"))
+      return
+    end
+    local ancestors = vim.split(vim.trim(merge.stdout), "\n", { plain = true })
+    if #ancestors ~= 1 then
+      notify("multiple merge bases; choose explicit revisions with :SemanticReview BASE HEAD")
+      return
+    end
+    M.open(ancestors[1], vim.trim(head.stdout))
+  end, { nargs = "*", desc = "Review HEAD against the merge base with an explicit base ref", force = true })
   vim.api.nvim_create_user_command("SemanticReview", function(command)
     if #command.fargs ~= 2 then
       notify("usage: :SemanticReview BASE HEAD")

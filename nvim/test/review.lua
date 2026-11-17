@@ -341,6 +341,45 @@ local function run()
   end), "CLI failure was not reported")
   assert(notifications[#notifications]:find("revision", 1, true), "CLI error detail was lost")
   assert(#vim.api.nvim_list_tabpages() == 1, "failed review opened a success-shaped tab")
+
+  git("checkout", "-qb", "review-feature", head)
+  write("feature.go", "package sample\nfunc Feature() {}")
+  git("add", "feature.go")
+  git("commit", "-qm", "feature")
+  local feature = git("rev-parse", "HEAD")
+  git("checkout", "-qb", "integration", head)
+  write("upstream.go", "package sample\nfunc UpstreamOnly() {}")
+  git("add", "upstream.go")
+  git("commit", "-qm", "upstream")
+  git("checkout", "-q", "review-feature")
+  vim.cmd("SemanticReviewPR integration")
+  assert(vim.wait(10000, function()
+    return #vim.api.nvim_list_tabpages() == 2
+  end), "merge-base review did not open")
+  local pr_list = vim.api.nvim_get_current_buf()
+  local pr_lines = table.concat(vim.api.nvim_buf_get_lines(pr_list, 0, -1, false), "\n")
+  assert(pr_lines:find(head:sub(1, 8) .. " -> " .. feature:sub(1, 8), 1, true),
+    "review did not compare the merge base to HEAD")
+  assert(pr_lines:find("function Feature", 1, true) and not pr_lines:find("UpstreamOnly", 1, true),
+    "merge-base review included upstream-only changes")
+  vim.cmd("tabclose")
+  for _, ref in ipairs({ "missing-branch", "--help" }) do
+    local previous = #notifications
+    vim.cmd("SemanticReviewPR " .. ref)
+    assert(#notifications > previous and notifications[#notifications]:find("base ref", 1, true),
+      "invalid ref was not reported safely")
+  end
+  git("checkout", "--orphan", "unrelated")
+  git("rm", "-rf", ".")
+  write("unrelated.txt", "unrelated history")
+  git("add", ".")
+  git("commit", "-qm", "unrelated")
+  git("checkout", "-q", "review-feature")
+  local previous = #notifications
+  vim.cmd("SemanticReviewPR unrelated")
+  assert(#notifications > previous and notifications[#notifications]:find("merge base", 1, true),
+    "unrelated histories did not report merge-base failure")
+  assert(#vim.api.nvim_list_tabpages() == 1, "merge-base failure opened a review")
 end
 
 local ok, err = xpcall(run, debug.traceback)
