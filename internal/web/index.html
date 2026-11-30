@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<!--
+THESIS: Review a change through its declarations, with the ordinary patch one click away.
+OWN-WORLD: Cool paper, ink-blue controls, compact system type, ruled code and square workbench panels.
+STORY: Scan packages, choose a symbol, inspect its patch, mark it reviewed; nothing edits the checkout.
+FIRST VIEWPORT: Revision bar above a narrow package index and a wide patch. Search sits over the index.
+FORM: A local revision workbench. Familiar editor affordances serve browser users without editor commands.
+-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semantic review</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#detail">Skip to diff</a>
+  <header class="topbar">
+    <div class="identity"><span class="brand-mark" aria-hidden="true">s<span>r</span></span><h1>Semantic review</h1></div>
+    <div class="topbar-actions">
+      <span class="local-label"><span aria-hidden="true"></span>Local · read-only</span>
+      <label class="theme-control"><span class="sr-only">Color theme</span><select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    </div>
+  </header>
+  <section class="revision-bar" aria-label="Review revisions">
+    <div class="repository"><span class="label">Repository</span><strong id="repository">Loading repository…</strong></div>
+    <div class="revisions"><div><span class="label">Base</span><code id="base">—</code></div><span class="revision-arrow" aria-hidden="true">→</span><div><span class="label">Head</span><code id="head">—</code></div></div>
+    <button id="full-diff" class="secondary" disabled>Full diff</button>
+  </section>
+  <main class="workbench">
+    <aside class="index" aria-label="Changes by package">
+      <div class="index-tools">
+        <div class="index-title"><h2>Changes</h2><span id="entry-count" class="count">0</span></div>
+        <label class="search"><span class="sr-only">Find a symbol, package, or file</span><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.5"></circle><path d="m12 12 5 5"></path></svg><input id="search" type="search" placeholder="Find symbol, package, or file" autocomplete="off"><kbd>/</kbd></label>
+        <div class="filter-bar"><label for="filter">Show</label><select id="filter"><option value="all">All changes</option><option value="pending">Not reviewed</option><option value="reviewed">Reviewed</option><option value="file">Unmatched / files</option></select></div>
+      </div>
+      <nav id="entries" aria-label="Package and symbol index"><p class="index-message">Loading changes…</p></nav>
+      <footer class="progress"><div><span id="progress-text">0 of 0 reviewed</span><button id="reset" class="text-button" disabled>Reset</button></div><progress id="progress" max="1" value="0" aria-label="Review progress"></progress><small>Marks stay in this browser tab.</small></footer>
+    </aside>
+    <section id="detail" class="detail" tabindex="-1" aria-label="Selected change">
+      <div id="status" class="status" role="status">Reading the revision snapshot…</div>
+      <div id="selection" hidden>
+        <header class="detail-header">
+          <div class="selection-heading"><div class="selection-meta"><span id="kind"></span><span id="change" class="change-badge"></span></div><h2 id="name"></h2><div id="locations" class="locations"></div></div>
+          <div class="selection-actions"><button id="reviewed" class="primary" aria-pressed="false">Mark reviewed</button><button id="download" class="secondary">Download patch</button></div>
+        </header>
+        <div class="patch-toolbar"><span id="patch-caption">Focused patch</span><div class="patch-options"><label><input id="wrap" type="checkbox">Wrap lines</label><span id="line-stats"></span></div></div>
+        <p id="reason" class="notice" hidden></p>
+        <div id="patch" class="patch" role="region" aria-label="Diff content" tabindex="0"></div>
+        <footer class="detail-footer"><span id="position"></span><div><button id="previous" class="secondary">← Previous</button><button id="next" class="secondary">Next →</button></div></footer>
+      </div>
+    </section>
+  </main>
+  <footer class="bottom-bar"><span id="summary">Committed revisions only · working tree untouched</span><span><kbd>↑</kbd><kbd>↓</kbd> navigate <kbd>r</kbd> reviewed <kbd>d</kbd> full diff</span></footer>
+</body>
+</html>
